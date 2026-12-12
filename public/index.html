@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AquaTrack - Fishing Supplies Inventory & Sales</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐟</text></svg>">
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon">🐟</span>
+      <div class="brand-titles">
+        <h1 data-i18n="app_title">AquaTrack</h1>
+        <span data-i18n="app_subtitle">Fishing & Aquaculture Supplies</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Language Selector -->
+      <div class="lang-selector">
+        <button type="button" class="lang-btn active" data-lang="bilingual" title="English + Hindi">Bilingual</button>
+        <button type="button" class="lang-btn" data-lang="en" title="English">EN</button>
+        <button type="button" class="lang-btn" data-lang="hi" title="हिन्दी">हिन्दी</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Desktop Navigation Tabs -->
+  <nav class="desktop-nav" aria-label="Desktop Navigation">
+    <ul>
+      <li><button type="button" class="nav-tab active" data-target="dashboard">📊 <span data-i18n="nav_dashboard">Dashboard</span></button></li>
+      <li><button type="button" class="nav-tab" data-target="products">📦 <span data-i18n="nav_products">Products</span></button></li>
+      <li><button type="button" class="nav-tab" data-target="sales">🛒 <span data-i18n="nav_sales">New Sale</span></button></li>
+      <li><button type="button" class="nav-tab" data-target="stockin">📥 <span data-i18n="nav_stockin">Stock In (Purchase)</span></button></li>
+      <li><button type="button" class="nav-tab" data-target="pending">⏳ <span data-i18n="nav_pending">Pending & Udhaar</span></button></li>
+      <li><button type="button" class="nav-tab" data-target="reports">📈 <span data-i18n="nav_reports">Reports & Profit</span></button></li>
+    </ul>
+  </nav>
+
+  <!-- Main Container -->
+  <main class="container">
+
+    <!-- ====================================================================
+         VIEW 1: DASHBOARD
+         ==================================================================== -->
+    <section id="view-dashboard" class="view-section active">
+      <!-- Top 3 Main Totals Required by Business -->
+      <div class="primary-kpi-grid">
+        <!-- 1. Total Stock Items -->
+        <div class="kpi-card blue">
+          <div class="kpi-icon-wrap">📦</div>
+          <div class="kpi-meta">
+            <div class="kpi-label" data-i18n="dash_stock_items">Total Stock Items</div>
+            <div class="kpi-value" id="dash-total-stock-qty">0</div>
+            <div class="kpi-sub" data-i18n="dash_stock_items_sub">Units currently available</div>
+          </div>
+        </div>
+
+        <!-- 2. Total Sale Items -->
+        <div class="kpi-card green">
+          <div class="kpi-icon-wrap">🛒</div>
+          <div class="kpi-meta">
+            <div class="kpi-label" data-i18n="dash_sale_items">Total Sale Items</div>
+            <div class="kpi-value" id="dash-total-sale-qty">0</div>
+            <div class="kpi-sub" data-i18n="dash_sale_items_sub">Units sold to date</div>
+          </div>
+        </div>
+
+        <!-- 3. Total Pending Items -->
+        <div class="kpi-card amber">
+          <div class="kpi-icon-wrap">⏳</div>
+          <div class="kpi-meta">
+            <div class="kpi-label" data-i18n="dash_pending_items">Total Pending Items</div>
+            <div class="kpi-value" id="dash-total-pending-count">0</div>
+            <div class="kpi-sub" data-i18n="dash_pending_items_sub">Orders, udhaar & shipments</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Financial Totals Row -->
+      <div class="secondary-kpi-row">
+        <div class="mini-kpi">
+          <span class="mini-label" data-i18n="dash_stock_value">Total Stock Valuation:</span>
+          <span class="mini-value text-primary" id="dash-total-stock-val">₹0</span>
+        </div>
+        <div class="mini-kpi">
+          <span class="mini-label" data-i18n="dash_sales_revenue">Total Sales Revenue:</span>
+          <span class="mini-value text-success" id="dash-total-sales-rev">₹0</span>
+        </div>
+        <div class="mini-kpi">
+          <span class="mini-label" data-i18n="dash_udhaar_due">Customer Udhaar / Balance:</span>
+          <span class="mini-value text-danger" id="dash-total-udhaar">₹0</span>
+        </div>
+      </div>
+
+      <!-- Low-Stock Alert Box (Displays if any product is below minimum stock) -->
+      <div id="low-stock-container" class="low-stock-alert-box" style="display: none;">
+        <div class="alert-header">
+          <h3 data-i18n="dash_low_stock_title">⚠️ Low Stock Alert (कम स्टॉक चेतावनी)</h3>
+          <span class="badge badge-warning" id="low-stock-badge-count">0 items</span>
+        </div>
+        <div class="low-stock-grid" id="low-stock-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Quick Action Buttons for Shop Counter -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;">
+        <button type="button" class="btn btn-primary btn-lg" onclick="app.navigate('sales')">
+          ➕ <span data-i18n="quick_new_sale">New Customer Sale</span>
+        </button>
+        <button type="button" class="btn btn-success btn-lg" onclick="app.navigate('stockin')">
+          📥 <span data-i18n="quick_stock_in">Receive New Stock</span>
+        </button>
+      </div>
+
+      <!-- Recent Sales Section -->
+      <div class="table-card">
+        <div style="padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+          <h3 style="font-size: 1.05rem; font-weight: 700;" data-i18n="dash_recent_sales">Recent Sales Transactions</h3>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.navigate('sales')" data-i18n="btn_view_all">View All</button>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_date">Date</th>
+                <th data-i18n="th_product">Product</th>
+                <th data-i18n="th_quantity">Qty</th>
+                <th data-i18n="th_customer">Customer</th>
+                <th data-i18n="th_amount">Total Amount</th>
+                <th data-i18n="th_status">Status</th>
+              </tr>
+            </thead>
+            <tbody id="dash-recent-sales-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 2: PRODUCT MANAGEMENT
+         ==================================================================== -->
+    <section id="view-products" class="view-section">
+      <div class="section-title-row">
+        <div>
+          <h2 class="section-title">📦 <span data-i18n="products_title">Product Management</span></h2>
+          <div class="section-subtitle" data-i18n="products_subtitle">Manage inventory, prices, minimum stock alerts and suppliers</div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="app.openProductModal()">
+          ➕ <span data-i18n="btn_add_product">Add New Product</span>
+        </button>
+      </div>
+
+      <!-- Search & Category Filters -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="product-search" class="form-control" placeholder="Search by product name or supplier..." data-i18n-ph="ph_search_products" oninput="app.filterProducts()">
+        </div>
+        <div class="pill-filters" id="product-cat-pills">
+          <button type="button" class="pill-btn active" data-cat="All" data-i18n="cat_all">All</button>
+          <button type="button" class="pill-btn" data-cat="Fish Feed" data-i18n="cat_feed">Fish Feed</button>
+          <button type="button" class="pill-btn" data-cat="Fishing Gear" data-i18n="cat_gear">Fishing Gear</button>
+          <button type="button" class="pill-btn" data-cat="Pond & Aquaculture" data-i18n="cat_pond">Pond & Aquaculture</button>
+          <button type="button" class="pill-btn" data-cat="Other Supplies" data-i18n="cat_other">Other Supplies</button>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="product-grid" id="products-list-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 3: STOCK ENTRY (PURCHASES / आवक)
+         ==================================================================== -->
+    <section id="view-stockin" class="view-section">
+      <div class="section-title-row">
+        <div>
+          <h2 class="section-title">📥 <span data-i18n="stockin_title">Stock Entry (Purchases / आवक)</span></h2>
+          <div class="section-subtitle" data-i18n="stockin_subtitle">Record incoming stock from suppliers; stock counts update automatically</div>
+        </div>
+      </div>
+
+      <!-- Stock In Form -->
+      <div class="form-card">
+        <form id="form-stockin" onsubmit="app.handleStockInSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="stockin-date"><span data-i18n="lbl_date">Date</span> *</label>
+              <input type="date" id="stockin-date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label for="stockin-product"><span data-i18n="lbl_product">Select Product</span> *</label>
+              <select id="stockin-product" class="form-control" required onchange="app.onStockInProductChange()">
+                <option value="" data-i18n="opt_select_product">-- Select Product --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="stockin-qty">
+                <span data-i18n="lbl_quantity">Arriving Quantity</span> *
+                <span class="helper" id="stockin-unit-helper">unit</span>
+              </label>
+              <input type="number" id="stockin-qty" class="form-control" min="0.01" step="any" placeholder="e.g. 10" required oninput="app.calcStockInTotal()">
+            </div>
+
+            <div class="form-group">
+              <label for="stockin-cost"><span data-i18n="lbl_unit_cost">Purchase Cost Per Unit (₹)</span> *</label>
+              <input type="number" id="stockin-cost" class="form-control" min="0" step="any" placeholder="₹" required oninput="app.calcStockInTotal()">
+            </div>
+
+            <div class="form-group">
+              <label for="stockin-supplier"><span data-i18n="lbl_supplier">Supplier Name</span></label>
+              <input type="text" id="stockin-supplier" class="form-control" placeholder="e.g. AquaKing Feeds">
+            </div>
+
+            <div class="form-group">
+              <label for="stockin-total"><span data-i18n="lbl_total_cost">Total Purchase Cost (₹)</span></label>
+              <input type="number" id="stockin-total" class="form-control" readonly style="background: #f8fafc; font-weight: 700;">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label for="stockin-notes"><span data-i18n="lbl_notes">Batch / Notes (Optional)</span></label>
+            <input type="text" id="stockin-notes" class="form-control" placeholder="e.g. Batch #AK-901, Invoice #482">
+          </div>
+
+          <button type="submit" class="btn btn-success btn-lg">
+            📥 <span data-i18n="btn_add_to_stock">Add Stock to Inventory (स्टॉक में जोड़ें)</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Recent Purchases Table -->
+      <div class="table-card">
+        <div style="padding: 14px 16px; border-bottom: 1px solid var(--border);">
+          <h3 style="font-size: 1.05rem; font-weight: 700;" data-i18n="stockin_recent_history">Recent Stock Receipts History</h3>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_date">Date</th>
+                <th data-i18n="th_product">Product</th>
+                <th data-i18n="th_quantity">Qty</th>
+                <th data-i18n="th_supplier">Supplier</th>
+                <th data-i18n="th_unit_cost">Cost/Unit</th>
+                <th data-i18n="th_total_cost">Total Cost</th>
+                <th data-i18n="th_notes">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="stockin-history-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 4: SALES ENTRY (बिक्री)
+         ==================================================================== -->
+    <section id="view-sales" class="view-section">
+      <div class="section-title-row">
+        <div>
+          <h2 class="section-title">🛒 <span data-i18n="sales_title">Sales Entry (बिक्री पर्ची)</span></h2>
+          <div class="section-subtitle" data-i18n="sales_subtitle">Instant counter billing; checks live stock and tracks cash & udhaar credit</div>
+        </div>
+      </div>
+
+      <!-- Sales Form Card -->
+      <div class="form-card">
+        <form id="form-sale" onsubmit="app.handleSaleSubmit(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="sale-date"><span data-i18n="lbl_date">Date</span> *</label>
+              <input type="date" id="sale-date" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+              <label for="sale-product">
+                <span data-i18n="lbl_product">Select Product</span> *
+                <span id="sale-stock-live-badge" class="badge badge-info">Select an item</span>
+              </label>
+              <select id="sale-product" class="form-control" required onchange="app.onSaleProductChange()">
+                <option value="" data-i18n="opt_select_product">-- Select Product --</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="sale-qty">
+                <span data-i18n="lbl_sale_quantity">Quantity to Sell</span> *
+                <span class="helper" id="sale-unit-helper">unit</span>
+              </label>
+              <input type="number" id="sale-qty" class="form-control" min="0.01" step="any" placeholder="e.g. 2" required oninput="app.validateAndCalcSale()">
+              <!-- Real-time Insufficient Stock Warning Banner -->
+              <div id="sale-stock-warning" class="stock-warning-banner">
+                <span>⚠️</span>
+                <span id="sale-stock-warning-msg">Quantity exceeds available stock!</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="sale-price"><span data-i18n="lbl_selling_price">Selling Price Per Unit (₹)</span> *</label>
+              <input type="number" id="sale-price" class="form-control" min="0" step="any" placeholder="₹" required oninput="app.validateAndCalcSale()">
+            </div>
+
+            <div class="form-group">
+              <label for="sale-customer"><span data-i18n="lbl_customer_name">Customer / Farmer Name</span> *</label>
+              <input type="text" id="sale-customer" class="form-control" placeholder="e.g. Suresh Patil" required>
+            </div>
+
+            <div class="form-group">
+              <label for="sale-phone"><span data-i18n="lbl_customer_phone">Customer Mobile Number</span></label>
+              <input type="tel" id="sale-phone" class="form-control" placeholder="10-digit phone number">
+            </div>
+          </div>
+
+          <!-- Total Bill & Payment Status Selector -->
+          <div style="background: #f8fafc; border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <span style="font-size: 1.1rem; font-weight: 700;" data-i18n="lbl_total_bill">Total Bill Amount:</span>
+              <span style="font-size: 1.6rem; font-weight: 800; color: #0369a1;" id="sale-total-bill-display">₹0</span>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 14px;">
+              <label><span data-i18n="lbl_payment_status">Payment Status (भुगतान की स्थिति)</span> *</label>
+              <div class="payment-selector">
+                <label class="payment-option">
+                  <input type="radio" name="payment_status" value="paid" checked onchange="app.onPaymentStatusChange()">
+                  <div class="payment-label paid">
+                    <span>🟢 <span data-i18n="pay_paid">Full Paid</span></span>
+                    <small data-i18n="pay_paid_sub">पूरा नकद/UPI</small>
+                  </div>
+                </label>
+
+                <label class="payment-option">
+                  <input type="radio" name="payment_status" value="partial" onchange="app.onPaymentStatusChange()">
+                  <div class="payment-label partial">
+                    <span>🟡 <span data-i18n="pay_partial">Partial</span></span>
+                    <small data-i18n="pay_partial_sub">आंशिक भुगतान</small>
+                  </div>
+                </label>
+
+                <label class="payment-option">
+                  <input type="radio" name="payment_status" value="unpaid" onchange="app.onPaymentStatusChange()">
+                  <div class="payment-label unpaid">
+                    <span>🔴 <span data-i18n="pay_unpaid">Udhaar</span></span>
+                    <small data-i18n="pay_unpaid_sub">पूरा उधार</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Partial Amount Inputs -->
+            <div id="sale-partial-fields" style="display: none; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;">
+              <div class="form-group">
+                <label for="sale-amount-paid"><span data-i18n="lbl_amount_paid">Amount Paid Now (₹)</span></label>
+                <input type="number" id="sale-amount-paid" class="form-control" min="0" step="any" placeholder="₹" oninput="app.calcAmountDue()">
+              </div>
+              <div class="form-group">
+                <label for="sale-amount-due"><span data-i18n="lbl_amount_due">Balance Udhaar Due (₹)</span></label>
+                <input type="number" id="sale-amount-due" class="form-control" readonly style="font-weight: 700; color: #b91c1c; background: #fff;">
+              </div>
+            </div>
+
+            <!-- Due Date for Udhaar -->
+            <div id="sale-due-date-field" style="display: none; margin-top: 12px;">
+              <div class="form-group">
+                <label for="sale-due-date"><span data-i18n="lbl_due_date">Expected Repayment Date</span></label>
+                <input type="date" id="sale-due-date" class="form-control">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="sale-submit-btn" class="btn btn-primary btn-lg">
+            🛒 <span data-i18n="btn_complete_sale">Confirm & Record Sale (बिक्री दर्ज करें)</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Sales History Table -->
+      <div class="table-card">
+        <div style="padding: 14px 16px; border-bottom: 1px solid var(--border);">
+          <h3 style="font-size: 1.05rem; font-weight: 700;" data-i18n="sales_history_title">Recent Sales Ledger</h3>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_date">Date</th>
+                <th data-i18n="th_product">Product</th>
+                <th data-i18n="th_quantity">Qty</th>
+                <th data-i18n="th_customer">Customer</th>
+                <th data-i18n="th_amount">Total Amount</th>
+                <th data-i18n="th_payment">Payment Status</th>
+                <th data-i18n="th_due">Balance Due</th>
+              </tr>
+            </thead>
+            <tbody id="sales-history-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 5: PENDING ITEMS & UDHAAR LEDGER
+         ==================================================================== -->
+    <section id="view-pending" class="view-section">
+      <div class="section-title-row">
+        <div>
+          <h2 class="section-title">⏳ <span data-i18n="pending_title">Pending Items & Udhaar Ledger</span></h2>
+          <div class="section-subtitle" data-i18n="pending_subtitle">Track undelivered customer orders, credit/udhaar balances, and supplier shipments</div>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="app.openPendingModal()">
+          ➕ <span data-i18n="btn_new_pending">Book Order / Pending Item</span>
+        </button>
+      </div>
+
+      <!-- Type Filter Pills -->
+      <div class="pill-filters" style="margin-bottom: 16px;">
+        <button type="button" class="pill-btn active" data-pending-filter="all" onclick="app.filterPending('all', this)" data-i18n="filter_all">All Pending</button>
+        <button type="button" class="pill-btn" data-pending-filter="customer_order" onclick="app.filterPending('customer_order', this)" data-i18n="filter_orders">📦 Customer Orders</button>
+        <button type="button" class="pill-btn" data-pending-filter="customer_payment" onclick="app.filterPending('customer_payment', this)" data-i18n="filter_udhaar">💳 Customer Udhaar</button>
+        <button type="button" class="pill-btn" data-pending-filter="supplier_delivery" onclick="app.filterPending('supplier_delivery', this)" data-i18n="filter_deliveries">🚚 Supplier Deliveries</button>
+      </div>
+
+      <!-- Pending Cards Grid -->
+      <div class="pending-grid" id="pending-cards-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         VIEW 6: REPORTS & ANALYTICS
+         ==================================================================== -->
+    <section id="view-reports" class="view-section">
+      <div class="section-title-row">
+        <div>
+          <h2 class="section-title">📈 <span data-i18n="reports_title">Sales & Profit Reports</span></h2>
+          <div class="section-subtitle" data-i18n="reports_subtitle">Daily, weekly, monthly sales insights, best sellers and product profitability</div>
+        </div>
+        <!-- Export to CSV dropdown / buttons -->
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportCsv('sales')">📥 <span data-i18n="btn_export_sales">Sales CSV</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportCsv('products')">📥 <span data-i18n="btn_export_products">Products CSV</span></button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="app.exportCsv('udhaar')">📥 <span data-i18n="btn_export_udhaar">Udhaar CSV</span></button>
+        </div>
+      </div>
+
+      <!-- Report Filters -->
+      <div class="form-card" style="padding: 14px; margin-bottom: 20px;">
+        <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: center;">
+          <!-- Time range preset pills -->
+          <div class="pill-filters" style="margin-bottom: 0;">
+            <button type="button" class="pill-btn" data-period="today" onclick="app.setReportPeriod('today', this)" data-i18n="period_today">Today</button>
+            <button type="button" class="pill-btn" data-period="week" onclick="app.setReportPeriod('week', this)" data-i18n="period_week">This Week</button>
+            <button type="button" class="pill-btn" data-period="month" onclick="app.setReportPeriod('month', this)" data-i18n="period_month">This Month</button>
+            <button type="button" class="pill-btn active" data-period="all" onclick="app.setReportPeriod('all', this)" data-i18n="period_all">All Time</button>
+          </div>
+
+          <!-- Category filter -->
+          <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+            <label for="report-cat" style="font-size: 0.85rem; font-weight: 600;" data-i18n="lbl_category">Category:</label>
+            <select id="report-cat" class="form-control" style="min-height: 38px; padding: 4px 10px;" onchange="app.loadReports()">
+              <option value="all" data-i18n="cat_all">All Categories</option>
+              <option value="Fish Feed" data-i18n="cat_feed">Fish Feed</option>
+              <option value="Fishing Gear" data-i18n="cat_gear">Fishing Gear</option>
+              <option value="Pond & Aquaculture" data-i18n="cat_pond">Pond & Aquaculture</option>
+              <option value="Other Supplies" data-i18n="cat_other">Other Supplies</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Report KPI Cards -->
+      <div class="primary-kpi-grid" style="margin-bottom: 20px;">
+        <div class="kpi-card blue">
+          <div class="kpi-icon-wrap">💰</div>
+          <div class="kpi-meta">
+            <div class="kpi-label" data-i18n="rep_revenue">Total Revenue</div>
+            <div class="kpi-value" id="rep-total-revenue">₹0</div>
+            <div class="kpi-sub" id="rep-units-sold">0 items sold</div>
+          </div>
+        </div>
+
+        <div class="kpi-card green">
+          <div class="kpi-icon-wrap">📈</div>
+          <div class="kpi-meta">
+            <div class="kpi-label" data-i18n="rep_net_profit">Estimated Net Profit</div>
+            <div class="kpi-value text-success" id="rep-total-profit">₹0</div>
+            <div class="kpi-sub" id="rep-profit-margin">0% margin</div>
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-icon-wrap">📦</div>
+          <div class="kpi-meta">
+            <div class="kpi-label" data-i18n="rep_cost">Cost of Goods Sold</div>
+            <div class="kpi-value" id="rep-total-cost">₹0</div>
+            <div class="kpi-sub" data-i18n="rep_cost_sub">Based on purchase prices</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Best Selling Items -->
+      <div class="table-card">
+        <div style="padding: 14px 16px; border-bottom: 1px solid var(--border);">
+          <h3 style="font-size: 1.05rem; font-weight: 700;" data-i18n="rep_best_sellers_title">🏆 Top Best-Selling Items</h3>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_rank">Rank</th>
+                <th data-i18n="th_product">Product Name</th>
+                <th data-i18n="th_category">Category</th>
+                <th data-i18n="th_quantity_sold">Quantity Sold</th>
+                <th data-i18n="th_revenue">Total Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="rep-best-sellers-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Profit Per Product Table -->
+      <div class="table-card">
+        <div style="padding: 14px 16px; border-bottom: 1px solid var(--border);">
+          <h3 style="font-size: 1.05rem; font-weight: 700;" data-i18n="rep_profit_per_product_title">📊 Profit & Margin Per Product</h3>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th data-i18n="th_product">Product</th>
+                <th data-i18n="th_category">Category</th>
+                <th data-i18n="th_quantity_sold">Units Sold</th>
+                <th data-i18n="th_revenue">Revenue</th>
+                <th data-i18n="th_cost">Cost</th>
+                <th data-i18n="th_profit">Net Profit</th>
+                <th data-i18n="th_margin">Margin %</th>
+              </tr>
+            </thead>
+            <tbody id="rep-profit-tbody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====================================================================
+       MOBILE BOTTOM NAVIGATION BAR
+       ==================================================================== -->
+  <nav class="mobile-nav" aria-label="Mobile Bottom Navigation">
+    <button type="button" class="mobile-nav-btn active" data-target="dashboard">
+      <span class="nav-icon">📊</span>
+      <span data-i18n="nav_dashboard">Dashboard</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-target="products">
+      <span class="nav-icon">📦</span>
+      <span data-i18n="nav_products">Products</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-target="sales">
+      <span class="nav-icon">🛒</span>
+      <span data-i18n="nav_sales">Sale</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-target="stockin">
+      <span class="nav-icon">📥</span>
+      <span data-i18n="nav_stockin">Stock In</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-target="pending">
+      <span class="nav-icon">⏳</span>
+      <span data-i18n="nav_pending">Pending</span>
+    </button>
+    <button type="button" class="mobile-nav-btn" data-target="reports">
+      <span class="nav-icon">📈</span>
+      <span data-i18n="nav_reports">Reports</span>
+    </button>
+  </nav>
+
+  <!-- ====================================================================
+       MODAL: ADD / EDIT PRODUCT
+       ==================================================================== -->
+  <div id="modal-product" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-product-title" data-i18n="modal_add_product">Add New Product</h3>
+        <button type="button" class="btn-close" onclick="app.closeProductModal()">✕</button>
+      </div>
+      <form id="form-product" onsubmit="app.handleProductSubmit(event)">
+        <input type="hidden" id="prod-id">
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="prod-name"><span data-i18n="lbl_product_name">Product Name</span> *</label>
+          <input type="text" id="prod-name" class="form-control" placeholder="e.g. Floating Fish Pellets 28% (20kg)" required>
+        </div>
+
+        <div class="form-grid" style="gap: 12px; margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="prod-category"><span data-i18n="lbl_category">Category</span> *</label>
+            <select id="prod-category" class="form-control" required>
+              <option value="Fish Feed" data-i18n="cat_feed">Fish Feed</option>
+              <option value="Fishing Gear" data-i18n="cat_gear">Fishing Gear</option>
+              <option value="Pond & Aquaculture" data-i18n="cat_pond">Pond & Aquaculture</option>
+              <option value="Other Supplies" data-i18n="cat_other">Other Supplies</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-unit"><span data-i18n="lbl_unit">Selling Unit</span> *</label>
+            <select id="prod-unit" class="form-control" required>
+              <option value="kg" data-i18n="unit_kg">kg (Kilogram)</option>
+              <option value="bag" data-i18n="unit_bag">bag (बोरी / बैग)</option>
+              <option value="piece" data-i18n="unit_piece">piece (नग / पीस)</option>
+              <option value="packet" data-i18n="unit_packet">packet (पैकेट)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid" style="gap: 12px; margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="prod-buy-price"><span data-i18n="lbl_purchase_price">Purchase Price (₹)</span> *</label>
+            <input type="number" id="prod-buy-price" class="form-control" min="0" step="any" placeholder="₹" required>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-sell-price"><span data-i18n="lbl_selling_price">Selling Price (₹)</span> *</label>
+            <input type="number" id="prod-sell-price" class="form-control" min="0" step="any" placeholder="₹" required>
+          </div>
+        </div>
+
+        <div class="form-grid" style="gap: 12px; margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="prod-stock"><span data-i18n="lbl_current_stock">Current Stock Quantity</span> *</label>
+            <input type="number" id="prod-stock" class="form-control" min="0" step="any" placeholder="0" required>
+          </div>
+
+          <div class="form-group">
+            <label for="prod-min-stock"><span data-i18n="lbl_min_stock">Minimum Stock Alert Level</span> *</label>
+            <input type="number" id="prod-min-stock" class="form-control" min="0" step="any" placeholder="5" required>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label for="prod-supplier"><span data-i18n="lbl_supplier_name">Supplier / Distributor Name</span></label>
+          <input type="text" id="prod-supplier" class="form-control" placeholder="e.g. AquaKing Feeds Ltd">
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="app.closeProductModal()" style="flex: 1;" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 2;">💾 <span data-i18n="btn_save_product">Save Product</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: ADD PENDING ITEM (Customer Order / Supplier Delivery)
+       ==================================================================== -->
+  <div id="modal-pending" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title" data-i18n="modal_new_pending">Book Order / Pending Item</h3>
+        <button type="button" class="btn-close" onclick="app.closePendingModal()">✕</button>
+      </div>
+      <form id="form-new-pending" onsubmit="app.handleNewPendingSubmit(event)">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="pending-type"><span data-i18n="lbl_pending_type">Item Type</span> *</label>
+          <select id="pending-type" class="form-control" required onchange="app.onPendingTypeChange()">
+            <option value="customer_order" data-i18n="type_customer_order">📦 Customer Advance Order (not delivered yet)</option>
+            <option value="customer_payment" data-i18n="type_customer_payment">💳 Customer Pending Payment (Udhaar)</option>
+            <option value="supplier_delivery" data-i18n="type_supplier_delivery">🚚 Supplier Delivery (Incoming Stock)</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="pending-title"><span data-i18n="lbl_title">Title / Description</span> *</label>
+          <input type="text" id="pending-title" class="form-control" placeholder="e.g. Ramesh Fish Farm - 10 bags Grower Feed" required>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label for="pending-product"><span data-i18n="lbl_related_product">Related Product (Optional)</span></label>
+          <select id="pending-product" class="form-control">
+            <option value="">-- None / General --</option>
+          </select>
+        </div>
+
+        <div class="form-grid" style="gap: 12px; margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="pending-qty"><span data-i18n="lbl_quantity">Quantity</span></label>
+            <input type="number" id="pending-qty" class="form-control" min="0" step="any" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label for="pending-unit"><span data-i18n="lbl_unit">Unit</span></label>
+            <input type="text" id="pending-unit" class="form-control" placeholder="bag / kg / piece">
+          </div>
+        </div>
+
+        <div class="form-grid" style="gap: 12px; margin-bottom: 12px;">
+          <div class="form-group" id="group-pending-customer">
+            <label for="pending-customer-name"><span data-i18n="lbl_customer_name">Customer Name</span></label>
+            <input type="text" id="pending-customer-name" class="form-control" placeholder="e.g. Ramesh Patel">
+          </div>
+          <div class="form-group" id="group-pending-phone">
+            <label for="pending-phone"><span data-i18n="lbl_phone">Phone Number</span></label>
+            <input type="tel" id="pending-phone" class="form-control" placeholder="Mobile #">
+          </div>
+        </div>
+
+        <div class="form-group" id="group-pending-supplier" style="margin-bottom: 12px; display: none;">
+          <label for="pending-supplier-name"><span data-i18n="lbl_supplier_name">Supplier Name</span></label>
+          <input type="text" id="pending-supplier-name" class="form-control" placeholder="e.g. AquaKing Feeds">
+        </div>
+
+        <div class="form-grid" style="gap: 12px; margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="pending-amount"><span data-i18n="lbl_total_amount">Total Amount (₹)</span></label>
+            <input type="number" id="pending-amount" class="form-control" min="0" step="any" placeholder="₹">
+          </div>
+          <div class="form-group">
+            <label for="pending-paid"><span data-i18n="lbl_amount_paid">Advance Paid (₹)</span></label>
+            <input type="number" id="pending-paid" class="form-control" min="0" step="any" placeholder="₹">
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label for="pending-due-date"><span data-i18n="lbl_due_date">Expected Completion Date</span></label>
+          <input type="date" id="pending-due-date" class="form-control">
+        </div>
+
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn btn-secondary" onclick="app.closePendingModal()" style="flex: 1;" data-i18n="btn_cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" style="flex: 2;">💾 <span data-i18n="btn_create_pending">Save Pending Item</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "fishing-supplies-inventory",
+  "version": "1.0.0",
+  "description": "Simple inventory and sales tracking web application for fishing supplies business",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "keywords": [
+    "inventory",
+    "aquaculture",
+    "fishing",
+    "pos",
+    "sales-tracking",
+    "hindi-english"
+  ],
+  "author": "Fishing Supplies Business",
+  "license": "ISC"
+}
