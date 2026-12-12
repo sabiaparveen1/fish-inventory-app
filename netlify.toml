@@ -1,0 +1,8 @@
+[build]
+  # The frontend is plain static files; there is nothing to compile.
+  command = "npm run build"
+  # Only publish the frontend (keeps server code and the local SQLite file private).
+  publish = "public"
+
+[functions]
+  directory = "netlify/functions"
