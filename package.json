@@ -6,6 +6,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
+    "build": "echo \"No build step needed: frontend is served from public/, API runs as a Netlify Function\"",
     "test": "node test.js"
   },
   "keywords": [
@@ -17,5 +18,13 @@
     "hindi-english"
   ],
   "author": "Fishing Supplies Business",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^7.0.0",
+    "drizzle-orm": "^1.0.0-beta.22"
+  },
+  "devDependencies": {
+    "drizzle-kit": "^1.0.0-beta.22"
+  }
 }
